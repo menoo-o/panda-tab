@@ -1,8 +1,11 @@
-
+//mukhtr/app/api/cron/financial-reminder/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendFinanceEmail } from "@/lib/mailer";
 export { GET as POST };
+
+
+export const maxDuration = 30;
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

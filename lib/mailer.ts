@@ -25,7 +25,7 @@ export async function sendFinanceEmail(
   }
 
   const result = await transporter.sendMail({
-    from: `"Foodpanda Finance Alerts" <${process.env.GMAIL_USER}>`,
+    from: `"Panda Tabs" <${process.env.GMAIL_USER}>`,
     to: recipients,
     subject,
     html,
