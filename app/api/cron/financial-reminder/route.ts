@@ -5,7 +5,6 @@ import {
   verifyEmailConnection,
 } from "@/lib/mailer";
 
-export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
   // Ensure the secret is configured
