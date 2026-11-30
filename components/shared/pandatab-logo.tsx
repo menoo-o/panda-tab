@@ -11,12 +11,10 @@ export function PandaTabLogo({ className = 'brand-logo' }: { className?: string 
     <svg
       className={className}
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="80 135 2038 411"
-      width={160}
-      height={32}
+      viewBox="20 62 2158 544"
+      width={142}
+      height={36}
       role="img"
-      shapeRendering="geometricPrecision"
-      style={{ display: "block", width: "auto", height: 32, overflow: "visible" }}
       aria-label="PandaTab"
     >
       <g style={{ fill: INK }}>
