@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import { formatRs } from '@/lib/currency';
 import { getFinancialSummary } from '@/lib/finance-summary';
 import { PageHeader } from '@/components/shared/page-header';
+import './overview.css';
 
 async function OverviewContentBlock() {
   await connection();
@@ -29,116 +30,146 @@ async function OverviewContentBlock() {
 
   const utilizationPct =
     summary.creditLimitRs > 0
-      ? Math.round((summary.outstandingRs / summary.creditLimitRs) * 100)
+      ? Math.min(100, Math.round((summary.outstandingRs / summary.creditLimitRs) * 100))
       : 0;
 
   const recentExpenses = recentExpensesRes.data ?? [];
+  const shortfallRs = Math.max(0, summary.outstandingRs - summary.walletBalanceRs);
 
   return (
-    <div className="stack">
+    <div className="pt-stack">
       {/* Settlement Readiness Banner */}
       {summary.canSettle && (
-        <div role="status" className="banner-eligible">
-          <div>
-            <CheckCircle2 size={18} />
+        <div role="status" className="overview-banner-eligible">
+          <div className="overview-banner-copy">
+            <CheckCircle2 size={20} className="overview-banner-icon" />
             <span>
-              Money Bank (<strong>Rs. {summary.walletBalanceRs.toLocaleString()}</strong>) covers the full
-              Foodpanda bill (<strong>Rs. {summary.outstandingRs.toLocaleString()}</strong>).
+              Money Bank (<strong className="pt-amount">Rs. {summary.walletBalanceRs.toLocaleString('en-PK')}</strong>) covers the full
+              Foodpanda bill (<strong className="pt-amount">Rs. {summary.outstandingRs.toLocaleString('en-PK')}</strong>).
             </span>
           </div>
-          <Link href="/dashboard/settlements" className="btn-primary">
-            Settle Bill Now <ArrowRight size={16} />
+          <Link href="/dashboard/settlements" className="pt-btn pt-btn-primary">
+            <span>Settle Bill Now</span>
+            <ArrowRight size={16} />
           </Link>
         </div>
       )}
 
-      {/* KPI Cards */}
-      <div className="kpi-grid">
-        <article className="card">
-          <span>Outstanding Postpaid</span>
-          <h2>Rs. {summary.outstandingRs.toLocaleString()}</h2>
-          <small>
-            {utilizationPct}% of Rs. {summary.creditLimitRs.toLocaleString()} limit
+      {/* KPI Cards Grid (1-col mobile -> 2-col tablet -> 3-col laptop -> 4-col 1440px+) */}
+      <div className="pt-kpi-grid">
+        <article className="pt-card overview-kpi-card">
+          <span className="pt-label">Outstanding Postpaid</span>
+          <h2 className="overview-kpi-value pt-amount">
+            Rs. {summary.outstandingRs.toLocaleString('en-PK')}
+          </h2>
+          <div className="overview-meter" aria-hidden="true">
+            <div
+              className="overview-meter-fill"
+              style={{ width: `${utilizationPct}%` }}
+            />
+          </div>
+          <small className="overview-kpi-sub pt-amount">
+            {utilizationPct}% of Rs. {summary.creditLimitRs.toLocaleString('en-PK')} limit
           </small>
         </article>
 
-        <article className="card">
-          <span>Available Credit</span>
-          <h2>Rs. {summary.availableCreditRs.toLocaleString()}</h2>
-          <small>Remaining before credit cap</small>
+        <article className="pt-card overview-kpi-card">
+          <span className="pt-label">Available Credit</span>
+          <h2 className="overview-kpi-value pt-amount">
+            Rs. {summary.availableCreditRs.toLocaleString('en-PK')}
+          </h2>
+          <small className="overview-kpi-sub">Remaining before credit cap</small>
         </article>
 
-        <article className="card">
-          <span>Money Bank Balance</span>
-          <h2>Rs. {summary.walletBalanceRs.toLocaleString()}</h2>
-          <small>Reserved exclusively for Foodpanda</small>
+        <article className="pt-card overview-kpi-card">
+          <span className="pt-label">Money Bank Balance</span>
+          <h2 className="overview-kpi-value pt-amount">
+            Rs. {summary.walletBalanceRs.toLocaleString('en-PK')}
+          </h2>
+          <small className="overview-kpi-sub">Reserved exclusively for Foodpanda</small>
         </article>
 
-        <article className="card">
-          <span>Settlement Status</span>
-          <h2>
+        <article
+          className={`pt-card overview-kpi-card ${
+            summary.outstandingRs === 0
+              ? 'is-clear'
+              : summary.canSettle
+              ? 'is-ready'
+              : 'is-shortfall'
+          }`}
+        >
+          <span className="pt-label">Settlement Status</span>
+          <h2 className="overview-kpi-status">
             {summary.outstandingRs === 0 ? (
-              <>
-                <CheckCircle2 size={18} /> Clear
-              </>
+              <span className="pt-badge pt-badge-clear">
+                <CheckCircle2 size={15} /> Clear
+              </span>
             ) : summary.canSettle ? (
-              <>
-                <CheckCircle2 size={18} /> Ready to Settle
-              </>
+              <span className="pt-badge pt-badge-clear">
+                <CheckCircle2 size={15} /> Ready to Settle
+              </span>
             ) : (
-              <>
-                <AlertCircle size={18} /> Shortfall: Rs.{' '}
-                {(summary.outstandingRs - summary.walletBalanceRs).toLocaleString()}
-              </>
+              <span className="pt-badge pt-badge-shortfall pt-amount">
+                <AlertCircle size={15} /> Shortfall: Rs. {shortfallRs.toLocaleString('en-PK')}
+              </span>
             )}
           </h2>
-          <small>Full-bill settlement only</small>
+          <small className="overview-kpi-sub">Full-bill settlement only</small>
         </article>
       </div>
 
-      {/* Recent Purchases */}
-      <div className="card stack">
-        <div className="section-header">
-          <h3>Recent Foodpanda Purchases</h3>
-          <Link href="/dashboard/expenses" className="btn-ghost">
+      {/* Recent Purchases Ledger Card */}
+      <div className="pt-card overview-table-card">
+        <div className="pt-row-between overview-section-header">
+          <div>
+            <h3>Recent Foodpanda Purchases</h3>
+            <p className="overview-section-sub">Latest 5 postpaid ledger entries</p>
+          </div>
+          <Link href="/dashboard/expenses" className="pt-btn pt-btn-secondary overview-view-all">
             View All
           </Link>
         </div>
 
         {recentExpenses.length === 0 ? (
-          <p>No expenses recorded yet.</p>
+          <div className="pt-well overview-empty">
+            <p className="text-muted">No expenses recorded yet.</p>
+          </div>
         ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Category</th>
-                <th>Item</th>
-                <th>Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentExpenses.map((exp) => {
-                const category = Array.isArray(exp.categories)
-                  ? exp.categories[0]?.name
-                  : (exp.categories as { name?: string } | null)?.name;
-                const item = Array.isArray(exp.expense_items)
-                  ? exp.expense_items[0]?.name
-                  : (exp.expense_items as { name?: string } | null)?.name;
+          <div className="pt-table-wrap">
+            <table className="pt-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Item</th>
+                  <th className="overview-col-amount">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {recentExpenses.map((exp) => {
+                  const category = Array.isArray(exp.categories)
+                    ? exp.categories[0]?.name
+                    : (exp.categories as { name?: string } | null)?.name;
+                  const item = Array.isArray(exp.expense_items)
+                    ? exp.expense_items[0]?.name
+                    : (exp.expense_items as { name?: string } | null)?.name;
 
-                return (
-                  <tr key={exp.id}>
-                    <td>{exp.purchase_date}</td>
-                    <td>{category ?? '—'}</td>
-                    <td>{item ?? '—'}</td>
-                    <td>
-                      <strong>{formatRs(Number(exp.amount_rs))}</strong>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                  return (
+                    <tr key={exp.id}>
+                      <td className="overview-cell-date pt-amount">{exp.purchase_date}</td>
+                      <td>
+                        <span className="overview-category-tag">{category ?? '—'}</span>
+                      </td>
+                      <td className="overview-cell-item">{item ?? '—'}</td>
+                      <td className="overview-col-amount pt-amount">
+                        <strong>{formatRs(Number(exp.amount_rs))}</strong>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
@@ -147,25 +178,31 @@ async function OverviewContentBlock() {
 
 export default function DashboardOverviewPage() {
   return (
-    <section>
+    <section className="overview-page">
       <PageHeader
         title="Overview"
         description="Know what's spent. Know what's funded. Stay in control."
         actions={
-          <>
-            <Link href="/dashboard/wallet/funding" className="btn-secondary">
+          <div className="overview-header-actions">
+            <Link href="/dashboard/wallet/funding" className="pt-btn pt-btn-secondary">
               <Wallet size={16} />
               <span>Add HDM Funding</span>
             </Link>
-            <Link href="/dashboard/expenses/new" className="btn-primary">
+            <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary">
               <PlusCircle size={16} />
               <span>Record Expense</span>
             </Link>
-          </>
+          </div>
         }
       />
 
-      <Suspense fallback={<p>Loading dashboard metrics...</p>}>
+      <Suspense
+        fallback={
+          <div className="pt-well">
+            <p className="text-muted">Loading dashboard metrics...</p>
+          </div>
+        }
+      >
         <OverviewContentBlock />
       </Suspense>
     </section>

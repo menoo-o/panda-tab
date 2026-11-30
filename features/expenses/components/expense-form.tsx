@@ -10,6 +10,7 @@ import {
   type CreateExpenseInput,
 } from '../schemas/expense-schema';
 import { recordExpenseAction } from '../actions';
+import './expense-form.css';
 
 interface CategoryOption {
   id: string;
@@ -55,7 +56,6 @@ export function ExpenseForm({
     },
   });
 
-  // Client-only today's date to prevent SSR prerender clock mismatch
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
     setValue('purchaseDate', today);
@@ -64,14 +64,13 @@ export function ExpenseForm({
   const selectedCategoryId = watch('categoryId');
   const filteredItems = items.filter((item) => item.category_id === selectedCategoryId);
 
-  // Step 1: Validate locally & open Review Window (does NOT touch Supabase yet)
   const onReview = (values: CreateExpenseInput) => {
     setServerError(null);
 
     if (values.amountRs > availableCreditRs) {
       setError('amountRs', {
         type: 'manual',
-        message: `Exceeds available credit (Rs. ${availableCreditRs.toLocaleString()})`,
+        message: `Exceeds available credit (Rs. ${availableCreditRs.toLocaleString('en-PK')})`,
       });
       return;
     }
@@ -79,7 +78,6 @@ export function ExpenseForm({
     setReviewData(values);
   };
 
-  // Step 2: Confirmed in Review Window -> Save to Supabase
   const onConfirmSave = async () => {
     if (!reviewData) return;
     setIsSubmitting(true);
@@ -113,68 +111,94 @@ export function ExpenseForm({
           </div>
         )}
 
-        <div className="form-field">
-          <label htmlFor="categoryId">Category *</label>
-          <select
-            id="categoryId"
-            {...register('categoryId', {
-              onChange: () => setValue('itemId', ''),
-            })}
-          >
-            <option value="">Select a category</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
+        <div className="form-row-2">
+          <div className="form-field">
+            <label htmlFor="categoryId">Category *</label>
+            <select
+              id="categoryId"
+              aria-invalid={Boolean(errors.categoryId)}
+              {...register('categoryId', {
+                onChange: () => setValue('itemId', ''),
+              })}
+            >
+              <option value="">Select a category</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.name}
+                </option>
+              ))}
+            </select>
+            {errors.categoryId && <p className="field-error">{errors.categoryId.message}</p>}
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="itemId">Item *</label>
+            <select
+              id="itemId"
+              aria-invalid={Boolean(errors.itemId)}
+              {...register('itemId')}
+              disabled={!selectedCategoryId}
+            >
+              <option value="">
+                {selectedCategoryId ? 'Select an item' : 'Select category first'}
               </option>
-            ))}
-          </select>
-          {errors.categoryId && <p className="field-error">{errors.categoryId.message}</p>}
+              {filteredItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+            {errors.itemId && <p className="field-error">{errors.itemId.message}</p>}
+          </div>
         </div>
 
-        <div className="form-field">
-          <label htmlFor="itemId">Item *</label>
-          <select id="itemId" {...register('itemId')} disabled={!selectedCategoryId}>
-            <option value="">
-              {selectedCategoryId ? 'Select an item' : 'Select category first'}
-            </option>
-            {filteredItems.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          {errors.itemId && <p className="field-error">{errors.itemId.message}</p>}
-        </div>
+        <div className="form-row-2">
+          <div className="form-field">
+            <div className="form-label-row">
+              <label htmlFor="amountRs">Amount (Rs.) *</label>
+              <span className="form-hint pt-amount">
+                Avail: Rs. {availableCreditRs.toLocaleString('en-PK')}
+              </span>
+            </div>
+            <input
+              id="amountRs"
+              type="number"
+              step="1"
+              min="1"
+              placeholder="e.g. 1250"
+              className="pt-amount"
+              aria-invalid={Boolean(errors.amountRs)}
+              {...register('amountRs', { valueAsNumber: true })}
+            />
+            {errors.amountRs && <p className="field-error">{errors.amountRs.message}</p>}
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="amountRs">
-            Amount (Rs.) * — Available: Rs. {availableCreditRs.toLocaleString()}
-          </label>
-          <input
-            id="amountRs"
-            type="number"
-            step="1"
-            min="1"
-            placeholder="e.g. 1250"
-            {...register('amountRs', { valueAsNumber: true })}
-          />
-          {errors.amountRs && <p className="field-error">{errors.amountRs.message}</p>}
-        </div>
-
-        <div className="form-field">
-          <label htmlFor="purchaseDate">Purchase Date *</label>
-          <input id="purchaseDate" type="date" {...register('purchaseDate')} />
-          {errors.purchaseDate && <p className="field-error">{errors.purchaseDate.message}</p>}
+          <div className="form-field">
+            <label htmlFor="purchaseDate">Purchase Date *</label>
+            <input
+              id="purchaseDate"
+              type="date"
+              className="pt-amount"
+              aria-invalid={Boolean(errors.purchaseDate)}
+              {...register('purchaseDate')}
+            />
+            {errors.purchaseDate && <p className="field-error">{errors.purchaseDate.message}</p>}
+          </div>
         </div>
 
         <div className="form-field">
           <label htmlFor="notes">Notes (Optional)</label>
-          <textarea id="notes" rows={3} placeholder="Optional details..." {...register('notes')} />
+          <textarea
+            id="notes"
+            rows={3}
+            placeholder="Optional details (e.g. restaurant name or order note)..."
+            {...register('notes')}
+          />
           {errors.notes && <p className="field-error">{errors.notes.message}</p>}
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn-primary">
+          <button type="submit" className="pt-btn pt-btn-primary">
             Review Expense
           </button>
         </div>
@@ -203,13 +227,13 @@ export function ExpenseForm({
             </div>
             <div>
               <dt>Amount</dt>
-              <dd>
-                <strong>Rs. {reviewData.amountRs.toLocaleString()}</strong>
+              <dd className="pt-amount">
+                <strong>Rs. {reviewData.amountRs.toLocaleString('en-PK')}</strong>
               </dd>
             </div>
             <div>
               <dt>Purchase Date</dt>
-              <dd>{reviewData.purchaseDate}</dd>
+              <dd className="pt-amount">{reviewData.purchaseDate}</dd>
             </div>
             {reviewData.notes && (
               <div>
@@ -217,9 +241,11 @@ export function ExpenseForm({
                 <dd>{reviewData.notes}</dd>
               </div>
             )}
-            <div>
-              <dt>Remaining Available Credit After Save</dt>
-              <dd>Rs. {(availableCreditRs - reviewData.amountRs).toLocaleString()}</dd>
+            <div className="review-summary-highlight">
+              <dt>Remaining Credit After Save</dt>
+              <dd className="pt-amount">
+                Rs. {(availableCreditRs - reviewData.amountRs).toLocaleString('en-PK')}
+              </dd>
             </div>
           </dl>
         )}

@@ -41,14 +41,28 @@ export function ConfirmDialog({
   return (
     <dialog ref={dialogRef} onClose={onCancel} className="confirm-dialog">
       <div className="confirm-dialog-body">
-        <h2>{title}</h2>
-        <p>{description}</p>
+        <div className="confirm-dialog-header">
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </div>
+
         {children}
+
         <div className="confirm-dialog-actions">
-          <button type="button" onClick={onCancel} disabled={isSubmitting} className="btn-ghost">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={isSubmitting}
+            className="pt-btn pt-btn-secondary"
+          >
             {cancelLabel}
           </button>
-          <button type="button" onClick={onConfirm} disabled={isSubmitting} className="btn-primary">
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={isSubmitting}
+            className="pt-btn pt-btn-primary"
+          >
             {isSubmitting ? 'Processing...' : confirmLabel}
           </button>
         </div>

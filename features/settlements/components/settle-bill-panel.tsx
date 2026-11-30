@@ -1,4 +1,3 @@
-//mukhtir/features/settlements/components/settle-bill-panel.tsx
 'use client';
 
 import { useState } from 'react';
@@ -64,15 +63,34 @@ export function SettleBillPanel({
   };
 
   return (
-    <div className="card stack">
-      <div className="settlement-status-summary">
-        <div>
-          <span>Foodpanda Outstanding Bill</span>
-          <h2>Rs. {outstandingRs.toLocaleString()}</h2>
+    <div className="pt-card settle-panel">
+      {/* 3-Box Comparison Grid: Bill vs. Money Bank vs. Net Outcome */}
+      <div className="settle-panel-metrics">
+        <div className="settle-metric-box">
+          <span className="pt-label">Foodpanda Outstanding Bill</span>
+          <h2 className="settle-metric-val pt-amount">
+            Rs. {outstandingRs.toLocaleString('en-PK')}
+          </h2>
         </div>
-        <div>
-          <span>Money Bank Balance</span>
-          <h2>Rs. {walletBalanceRs.toLocaleString()}</h2>
+
+        <div className="settle-metric-box">
+          <span className="pt-label">Money Bank Balance</span>
+          <h2 className="settle-metric-val pt-amount">
+            Rs. {walletBalanceRs.toLocaleString('en-PK')}
+          </h2>
+        </div>
+
+        <div className="settle-metric-box is-highlight">
+          <span className="pt-label">
+            {canSettle || outstandingRs === 0 ? 'Retained Excess After Settle' : 'Funding Shortfall'}
+          </span>
+          <h2 className="settle-metric-val pt-amount">
+            Rs.{' '}
+            {(canSettle || outstandingRs === 0
+              ? excessAfterSettlementRs
+              : shortfallRs
+            ).toLocaleString('en-PK')}
+          </h2>
         </div>
       </div>
 
@@ -83,33 +101,56 @@ export function SettleBillPanel({
       )}
 
       {outstandingRs === 0 ? (
-        <p className="status-message">
-          <CheckCircle2 size={16} /> No outstanding Foodpanda bill to settle right now.
-        </p>
+        <div role="status" className="settle-status-bar is-clear">
+          <span className="pt-row">
+            <CheckCircle2 size={18} />
+            <span>No outstanding Foodpanda bill to settle right now.</span>
+          </span>
+        </div>
       ) : !canSettle ? (
-        <p className="status-message">
-          <AlertCircle size={16} /> Settlement blocked — partial settlements are not permitted. You need{' '}
-          <strong>Rs. {shortfallRs.toLocaleString()}</strong> more in Money Bank.
-        </p>
+        <div role="status" className="settle-status-bar is-shortfall">
+          <span className="pt-row">
+            <AlertCircle size={18} />
+            <span>
+              Settlement blocked — partial settlements are not permitted. You need{' '}
+              <strong className="pt-amount">Rs. {shortfallRs.toLocaleString('en-PK')}</strong> more
+              in Money Bank.
+            </span>
+          </span>
+        </div>
       ) : (
-        <form onSubmit={handleSubmit(onReview)} noValidate className="form-stack">
-          <div className="form-field">
-            <label htmlFor="notes">Settlement Notes (Optional)</label>
-            <input
-              id="notes"
-              type="text"
-              placeholder="e.g. November Foodpanda Postpaid full settlement"
-              {...register('notes')}
-            />
-            {errors.notes && <p className="field-error">{errors.notes.message}</p>}
+        <>
+          <div role="status" className="settle-status-bar is-ready">
+            <span className="pt-row">
+              <CheckCircle2 size={18} className="text-oxblood" />
+              <span>
+                Full bill covered. Confirm below to clear{' '}
+                <strong className="pt-amount">Rs. {outstandingRs.toLocaleString('en-PK')}</strong>{' '}
+                from Money Bank.
+              </span>
+            </span>
           </div>
 
-          <div className="form-actions">
-            <button type="submit" className="btn-primary">
-              Review Full-Bill Settlement (Rs. {outstandingRs.toLocaleString()})
-            </button>
-          </div>
-        </form>
+          <form onSubmit={handleSubmit(onReview)} noValidate className="form-stack">
+            <div className="form-field">
+              <label htmlFor="notes">Settlement Notes (Optional)</label>
+              <input
+                id="notes"
+                type="text"
+                placeholder="e.g. November Foodpanda Postpaid full settlement"
+                aria-invalid={Boolean(errors.notes)}
+                {...register('notes')}
+              />
+              {errors.notes && <p className="field-error">{errors.notes.message}</p>}
+            </div>
+
+            <div className="form-actions">
+              <button type="submit" className="pt-btn pt-btn-primary pt-amount">
+                Review Full-Bill Settlement (Rs. {outstandingRs.toLocaleString('en-PK')})
+              </button>
+            </div>
+          </form>
+        </>
       )}
 
       <ConfirmDialog
@@ -126,17 +167,19 @@ export function SettleBillPanel({
           <dl className="review-summary">
             <div>
               <dt>Exact Deduction from Money Bank</dt>
-              <dd>
-                <strong>Rs. {outstandingRs.toLocaleString()}</strong>
+              <dd className="pt-amount">
+                <strong>Rs. {outstandingRs.toLocaleString('en-PK')}</strong>
               </dd>
             </div>
             <div>
               <dt>Remaining Money Bank Balance (Excess Retained)</dt>
-              <dd>Rs. {excessAfterSettlementRs.toLocaleString()}</dd>
+              <dd className="pt-amount">
+                Rs. {excessAfterSettlementRs.toLocaleString('en-PK')}
+              </dd>
             </div>
             <div>
               <dt>Postpaid Outstanding After Settlement</dt>
-              <dd>Rs. 0</dd>
+              <dd className="pt-amount">Rs. 0</dd>
             </div>
             {reviewData.notes && (
               <div>
@@ -147,7 +190,6 @@ export function SettleBillPanel({
           </dl>
         )}
       </ConfirmDialog>
- 
     </div>
   );
 }

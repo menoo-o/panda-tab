@@ -1,15 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { LogOut, Menu, X } from 'lucide-react';
+import { LogOut, PlusCircle } from 'lucide-react';
+import { PandaTabLogo } from '@/components/shared/pandatab-logo';
 
 interface HeaderProps {
   userName: string;
   availableCreditPkr: number;
   walletBalancePkr: number;
   isSettlementEligible: boolean;
-  isMobileNavOpen: boolean;
-  onToggleMobileNav: () => void;
   onSignOut: () => Promise<void>;
 }
 
@@ -18,32 +17,30 @@ export function Header({
   availableCreditPkr,
   walletBalancePkr,
   isSettlementEligible,
-  isMobileNavOpen,
-  onToggleMobileNav,
   onSignOut,
 }: HeaderProps) {
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <button
-          type="button"
-          className="mobile-menu-btn"
-          onClick={onToggleMobileNav}
-          aria-expanded={isMobileNavOpen}
-          aria-label="Toggle navigation menu"
-        >
-          {isMobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
+        {/* Visible strictly on mobile & tablet (< 1024px) in top-left */}
+        <Link href="/dashboard" className="topbar-mobile-logo" aria-label="PandaTab Home">
+          <PandaTabLogo />
+        </Link>
 
+        {/* Live ledger pills (visible on tablet & desktop) */}
         <div className="topbar-metrics">
-          <span>
-            Available Credit: <strong>PKR {availableCreditPkr.toLocaleString()}</strong>
+          <span className="metric-pill">
+            <span className="metric-label">Available Credit</span>
+            <strong className="pt-amount">PKR {availableCreditPkr.toLocaleString('en-PK')}</strong>
           </span>
-          <span>
-            Money Bank: <strong>PKR {walletBalancePkr.toLocaleString()}</strong>
+
+          <span className="metric-pill">
+            <span className="metric-label">Money Bank</span>
+            <strong className="pt-amount">PKR {walletBalancePkr.toLocaleString('en-PK')}</strong>
           </span>
+
           {isSettlementEligible && (
-            <Link href="/dashboard/settlements" className="badge-eligible">
+            <Link href="/dashboard/settlements" className="pt-badge pt-badge-clear">
               Ready to Settle
             </Link>
           )}
@@ -51,10 +48,25 @@ export function Header({
       </div>
 
       <div className="topbar-right">
+        {/* Compact credit chip + quick add on mobile */}
+        <span className="mobile-credit-chip pt-amount">
+          PKR {availableCreditPkr.toLocaleString('en-PK')}
+        </span>
+
+        <Link
+          href="/dashboard/expenses/new"
+          className="mobile-add-btn"
+          aria-label="Record Expense"
+          title="Record Expense"
+        >
+          <PlusCircle size={20} />
+        </Link>
+
+        {/* Desktop user info + Logout */}
         <span className="user-name">{userName}</span>
-        <form action={onSignOut}>
-          <button type="submit" className="btn-ghost" title="Sign out">
-            <LogOut size={16} />
+        <form action={onSignOut} className="desktop-logout-form">
+          <button type="submit" className="pt-btn pt-btn-secondary topbar-logout" title="Sign out">
+            <LogOut size={15} />
             <span>Logout</span>
           </button>
         </form>

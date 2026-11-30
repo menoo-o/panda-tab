@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PlusCircle } from 'lucide-react';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { createCategoryAction, toggleCategoryActiveAction } from '../actions';
 
@@ -57,43 +58,59 @@ export function CategoriesManager({ categories }: { categories: Category[] }) {
   };
 
   return (
-    <div className="stack">
-      <form onSubmit={handleReviewCreate} className="form-inline">
-        <input
-          type="text"
-          placeholder="New category name (e.g. Grocery, Takeout)"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <button type="submit" className="btn-primary">
-          Review & Add
+    <div className="manager-stack">
+      <form onSubmit={handleReviewCreate} className="form-inline" noValidate>
+        <div className="form-field manager-grow-field">
+          <label htmlFor="newCategoryName">New Category Name</label>
+          <input
+            id="newCategoryName"
+            type="text"
+            placeholder="e.g. Grocery, Takeout, Snacks"
+            value={name}
+            aria-invalid={Boolean(error)}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </div>
+
+        <button type="submit" className="pt-btn pt-btn-primary">
+          <PlusCircle size={16} />
+          <span>Review & Add</span>
         </button>
       </form>
+
       {error && <p className="field-error">{error}</p>}
 
       {categories.length === 0 ? (
-        <p>No categories created yet. Add your first category above.</p>
+        <div className="pt-well manager-empty">
+          <p className="text-muted">No categories created yet. Add your first category above.</p>
+        </div>
       ) : (
-        <div className="table-wrapper">
-          <table>
+        <div className="pt-table-wrap manager-table-box">
+          <table className="pt-table">
             <thead>
               <tr>
                 <th>Category</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th className="manager-col-action">Action</th>
               </tr>
             </thead>
             <tbody>
               {categories.map((cat) => (
-                <tr key={cat.id}>
+                <tr key={cat.id} className={cat.is_active ? undefined : 'is-inactive-row'}>
                   <td>
                     <strong>{cat.name}</strong>
                   </td>
-                  <td>{cat.is_active ? 'Active' : 'Inactive'}</td>
                   <td>
+                    {cat.is_active ? (
+                      <span className="pt-badge pt-badge-clear">Active</span>
+                    ) : (
+                      <span className="pt-badge pt-badge-shortfall">Inactive</span>
+                    )}
+                  </td>
+                  <td className="manager-col-action">
                     <button
                       type="button"
-                      className="btn-ghost"
+                      className="pt-btn pt-btn-secondary manager-toggle-btn"
                       onClick={() => setToggleTarget(cat)}
                     >
                       {cat.is_active ? 'Deactivate' : 'Activate'}

@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Sidebar } from './sidebar';
 import { Header } from './header';
 import { MobileNav } from './mobile-nav';
+import './shell.css';
 
 interface DashboardShellProps {
   userName: string;
@@ -22,8 +23,6 @@ export function DashboardShell({
   onSignOut,
   children,
 }: DashboardShellProps) {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
-
   return (
     <div className="app-shell">
       <Sidebar />
@@ -34,18 +33,15 @@ export function DashboardShell({
           availableCreditPkr={availableCreditPkr}
           walletBalancePkr={walletBalancePkr}
           isSettlementEligible={isSettlementEligible}
-          isMobileNavOpen={mobileNavOpen}
-          onToggleMobileNav={() => setMobileNavOpen((prev) => !prev)}
           onSignOut={onSignOut}
         />
 
-        <MobileNav
-          isOpen={mobileNavOpen}
-          onClose={() => setMobileNavOpen(false)}
-        />
-
-        <main className="app-content">{children}</main>
+        <main className="app-content">
+          <div className="pt-container">{children}</div>
+        </main>
       </div>
+
+      <MobileNav userName={userName} onSignOut={onSignOut} />
     </div>
   );
 }

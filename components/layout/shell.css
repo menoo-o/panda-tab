@@ -1,0 +1,408 @@
+/* ==========================================================================
+   APP SHELL, TOPBAR, SIDEBAR & BOTTOM MOBILE NAV — VANILLA CSS
+   ========================================================================== */
+
+:root {
+  --sidebar-w: 248px;
+  --topbar-h: 64px;
+  --bottom-nav-h: 68px;
+}
+
+.brand-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* --------------------------------------------------------------------------
+   1. SHELL LAYOUT (Mobile-first)
+   -------------------------------------------------------------------------- */
+.app-shell {
+  min-height: 100vh;
+  background-color: var(--color-paper);
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-4));
+}
+
+.app-main-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-content {
+  flex: 1;
+  padding-block: var(--space-5);
+}
+
+/* --------------------------------------------------------------------------
+   2. SIDEBAR (Hidden below 1024px)
+   -------------------------------------------------------------------------- */
+.sidebar {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. TOPBAR HEADER (Top-left logo on mobile/tablet; metrics bar on desktop)
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--page-gutter);
+  background-color: var(--color-paper);
+  border-bottom: 1.5px solid var(--color-border-strong);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.topbar-mobile-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar-metrics,
+.user-name,
+.desktop-logout-form {
+  display: none;
+}
+
+.mobile-credit-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  background-color: var(--color-paper-elevated);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-card-sm);
+}
+
+.mobile-add-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-oxblood);
+  color: var(--color-paper);
+  border: 1.5px solid var(--color-ink);
+  box-shadow: var(--shadow-card-sm);
+}
+
+/* --------------------------------------------------------------------------
+   4. BOTTOM-FIXED MOBILE NAV + DOTTED "MORE" SHEET (< 1024px)
+   -------------------------------------------------------------------------- */
+.mobile-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-inline: var(--space-2);
+  background-color: var(--color-paper-elevated);
+  border-top: 1.5px solid var(--color-border-strong);
+}
+
+.mobile-nav ul {
+  height: var(--bottom-nav-h);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.mobile-nav a,
+.mobile-more-trigger {
+  width: 100%;
+  height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.mobile-nav a[data-active="true"],
+.mobile-more-trigger[data-active="true"] {
+  background-color: var(--color-oxblood);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+
+.mobile-more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background-color: rgba(20, 15, 16, 0.35);
+}
+
+.mobile-more-sheet {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  z-index: 45;
+  background-color: var(--color-paper-elevated);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+}
+
+.mobile-more-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-more-user {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.mobile-more-close {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-paper);
+  cursor: pointer;
+}
+
+.mobile-more-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+
+.mobile-more-list a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.mobile-more-list a[data-active="true"] {
+  background-color: var(--color-oxblood);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.mobile-more-logout {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.mobile-more-logout button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--color-ink);
+  background-color: var(--color-paper);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   5. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+/* Tablet (>= 768px): Show full ledger metric pills in topbar */
+@media (min-width: 768px) {
+  .mobile-credit-chip {
+    display: none;
+  }
+
+  .topbar-metrics {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    background-color: var(--color-paper-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+  }
+
+  .metric-label {
+    color: var(--color-ink-muted);
+  }
+
+  .mobile-nav {
+    padding-inline: var(--space-12);
+  }
+
+  .mobile-more-sheet {
+    left: auto;
+    right: var(--space-8);
+    width: 340px;
+  }
+}
+
+/* Laptop (>= 1024px): Fixed Left Sidebar + Desktop Topbar */
+@media (min-width: 1024px) {
+  .topbar-mobile-logo,
+  .mobile-add-btn,
+  .mobile-nav,
+  .mobile-more-sheet,
+  .mobile-more-backdrop {
+    display: none;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 35;
+    width: var(--sidebar-w);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-paper-elevated);
+    border-right: 1.5px solid var(--color-border-strong);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .sidebar-brand {
+    padding-inline: var(--space-2);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .brand-logo {
+    height: 38px;
+  }
+
+  .sidebar-quick-action {
+    padding-block: var(--space-5);
+  }
+
+  .sidebar-cta {
+    width: 100%;
+  }
+
+  .sidebar-nav ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    border: 1.5px solid transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .sidebar-nav a:hover {
+    background-color: var(--color-paper-sunken);
+    color: var(--color-ink);
+  }
+
+  .sidebar-nav a[data-active="true"] {
+    background-color: var(--color-oxblood);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 800;
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-card-sm);
+  }
+
+  .app-shell {
+    padding-left: var(--sidebar-w);
+    padding-bottom: var(--space-10);
+  }
+
+  .user-name {
+    display: inline-block;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+  }
+
+  .desktop-logout-form {
+    display: block;
+  }
+
+  .topbar-logout {
+    padding: 0.45rem 0.95rem;
+    font-size: var(--text-xs);
+  }
+
+  .app-content {
+    padding-block: var(--space-8);
+  }
+}
+
+/* Bigger / External Desktop Screens (>= 1440px) */
+@media (min-width: 1440px) {
+  :root {
+    --sidebar-w: 276px;
+  }
+
+  .sidebar {
+    padding: var(--space-8) var(--space-5);
+  }
+
+  .sidebar-nav a {
+    padding: 0.8rem 1.1rem;
+    font-size: var(--text-base);
+  }
+}

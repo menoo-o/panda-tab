@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PlusCircle } from 'lucide-react';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { createExpenseItemAction, toggleItemActiveAction } from '../actions';
 
@@ -75,59 +76,91 @@ export function ItemsManager({
   const categoryMap = new Map(categories.map((c) => [c.id, c.name]));
 
   return (
-    <div className="stack">
+    <div className="manager-stack">
       {categories.length === 0 ? (
-        <p>Create at least one active category before adding catalog items.</p>
+        <div className="pt-well manager-empty">
+          <p className="text-muted">
+            Create at least one active category before adding catalog items.
+          </p>
+        </div>
       ) : (
-        <form onSubmit={handleReviewCreate} className="form-inline">
-          <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-            <option value="">Select Category</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
+        <form onSubmit={handleReviewCreate} className="manager-add-bar" noValidate>
+          <div className="manager-add-fields">
+            <div className="form-field">
+              <label htmlFor="itemCategorySelect">Category</label>
+              <select
+                id="itemCategorySelect"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+              >
+                <option value="">Select Category</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          <input
-            type="text"
-            placeholder="New item (e.g. Atta, Coffee, Rice, Milk)"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
+            <div className="form-field">
+              <label htmlFor="newItemName">New Item Name</label>
+              <input
+                id="newItemName"
+                type="text"
+                placeholder="e.g. Atta, Coffee, Rice, Milk"
+                value={name}
+                aria-invalid={Boolean(error)}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+          </div>
 
-          <button type="submit" className="btn-primary">
-            Review & Add
+          <button type="submit" className="pt-btn pt-btn-primary">
+            <PlusCircle size={16} />
+            <span>Review & Add</span>
           </button>
         </form>
       )}
+
       {error && <p className="field-error">{error}</p>}
 
       {items.length === 0 ? (
-        <p>No catalog items created yet.</p>
+        <div className="pt-well manager-empty">
+          <p className="text-muted">No catalog items created yet. Add your first item above.</p>
+        </div>
       ) : (
-        <div className="table-wrapper">
-          <table>
+        <div className="pt-table-wrap manager-table-box">
+          <table className="pt-table">
             <thead>
               <tr>
                 <th>Item</th>
                 <th>Category</th>
                 <th>Status</th>
-                <th>Action</th>
+                <th className="manager-col-action">Action</th>
               </tr>
             </thead>
             <tbody>
               {items.map((item) => (
-                <tr key={item.id}>
+                <tr key={item.id} className={item.is_active ? undefined : 'is-inactive-row'}>
                   <td>
                     <strong>{item.name}</strong>
                   </td>
-                  <td>{categoryMap.get(item.category_id) ?? '—'}</td>
-                  <td>{item.is_active ? 'Active' : 'Inactive'}</td>
                   <td>
+                    <span className="manager-category-pill">
+                      {categoryMap.get(item.category_id) ?? '—'}
+                    </span>
+                  </td>
+                  <td>
+                    {item.is_active ? (
+                      <span className="pt-badge pt-badge-clear">Active</span>
+                    ) : (
+                      <span className="pt-badge pt-badge-shortfall">Inactive</span>
+                    )}
+                  </td>
+                  <td className="manager-col-action">
                     <button
                       type="button"
-                      className="btn-ghost"
+                      className="pt-btn pt-btn-secondary manager-toggle-btn"
                       onClick={() => setToggleTarget(item)}
                     >
                       {item.is_active ? 'Deactivate' : 'Activate'}

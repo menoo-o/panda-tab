@@ -7,6 +7,7 @@ import { formatRs } from '@/lib/currency';
 import { getFinancialSummary } from '@/lib/finance-summary';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import './expenses.css';
 
 async function ExpensesLedgerBlock() {
   await connection();
@@ -47,8 +48,9 @@ async function ExpensesLedgerBlock() {
         title="No expenses recorded yet"
         description="Record your first Foodpanda Postpaid purchase to track credit utilization."
         action={
-          <Link href="/dashboard/expenses/new" className="btn-primary">
-            Record First Expense
+          <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary">
+            <PlusCircle size={16} />
+            <span>Record First Expense</span>
           </Link>
         }
       />
@@ -56,55 +58,79 @@ async function ExpensesLedgerBlock() {
   }
 
   return (
-    <div className="stack">
-      <div className="summary-strip">
-        <span>
-          Outstanding Balance: <strong>Rs. {summary.outstandingRs.toLocaleString()}</strong>
-        </span>
-        <span>
-          Available Credit: <strong>Rs. {summary.availableCreditRs.toLocaleString()}</strong>
-        </span>
+    <div className="pt-stack">
+      {/* Ledger Summary Strip */}
+      <div className="expenses-summary-strip">
+        <div className="expenses-strip-item">
+          <span className="pt-label">Outstanding Balance</span>
+          <strong className="expenses-strip-val pt-amount">
+            Rs. {summary.outstandingRs.toLocaleString('en-PK')}
+          </strong>
+        </div>
+
+        <div className="expenses-strip-divider" aria-hidden="true" />
+
+        <div className="expenses-strip-item">
+          <span className="pt-label">Available Credit</span>
+          <strong className="expenses-strip-val pt-amount">
+            Rs. {summary.availableCreditRs.toLocaleString('en-PK')}
+          </strong>
+        </div>
+
+        <div className="expenses-strip-divider" aria-hidden="true" />
+
+        <div className="expenses-strip-item">
+          <span className="pt-label">Total Entries</span>
+          <strong className="expenses-strip-val pt-amount">{expenses.length}</strong>
+        </div>
       </div>
 
-      <div className="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Category</th>
-              <th>Item</th>
-              <th>Amount</th>
-              <th>Recorded By</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {expenses.map((exp) => {
-              const category = Array.isArray(exp.categories)
-                ? exp.categories[0]?.name
-                : (exp.categories as { name?: string } | null)?.name;
-              const item = Array.isArray(exp.expense_items)
-                ? exp.expense_items[0]?.name
-                : (exp.expense_items as { name?: string } | null)?.name;
-              const author = Array.isArray(exp.profiles)
-                ? exp.profiles[0]?.full_name
-                : (exp.profiles as { full_name?: string } | null)?.full_name;
+      {/* Expenses Table Card */}
+      <div className="pt-card expenses-table-card">
+        <div className="pt-table-wrap">
+          <table className="pt-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Item</th>
+                <th className="expenses-col-amount">Amount</th>
+                <th>User</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {expenses.map((exp) => {
+                const category = Array.isArray(exp.categories)
+                  ? exp.categories[0]?.name
+                  : (exp.categories as { name?: string } | null)?.name;
+                const item = Array.isArray(exp.expense_items)
+                  ? exp.expense_items[0]?.name
+                  : (exp.expense_items as { name?: string } | null)?.name;
+                const author = Array.isArray(exp.profiles)
+                  ? exp.profiles[0]?.full_name
+                  : (exp.profiles as { full_name?: string } | null)?.full_name;
 
-              return (
-                <tr key={exp.id}>
-                  <td>{exp.purchase_date}</td>
-                  <td>{category ?? '—'}</td>
-                  <td>
-                    <strong>{item ?? '—'}</strong>
-                  </td>
-                  <td>{formatRs(Number(exp.amount_rs))}</td>
-                  <td>{author ?? '—'}</td>
-                  <td>{exp.notes || '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                return (
+                  <tr key={exp.id}>
+                    <td className="expenses-cell-date pt-amount">{exp.purchase_date}</td>
+                    <td>
+                      <span className="expenses-category-pill">{category ?? '—'}</span>
+                    </td>
+                    <td className="expenses-cell-item">
+                      <strong>{item ?? '—'}</strong>
+                    </td>
+                    <td className="expenses-col-amount pt-amount">
+                      <strong>{formatRs(Number(exp.amount_rs))}</strong>
+                    </td>
+                    <td className="expenses-cell-author">{author ?? '—'}</td>
+                    <td className="expenses-cell-notes">{exp.notes || '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -112,19 +138,25 @@ async function ExpensesLedgerBlock() {
 
 export default function ExpensesPage() {
   return (
-    <section>
+    <section className="expenses-page">
       <PageHeader
         title="Foodpanda Expenses"
         description="Purchase ledger and postpaid credit utilization."
         actions={
-          <Link href="/dashboard/expenses/new" className="btn-primary">
+          <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary">
             <PlusCircle size={16} />
             <span>Record Expense</span>
           </Link>
         }
       />
 
-      <Suspense fallback={<p>Loading expenses...</p>}>
+      <Suspense
+        fallback={
+          <div className="pt-well">
+            <p className="text-muted">Loading expenses...</p>
+          </div>
+        }
+      >
         <ExpensesLedgerBlock />
       </Suspense>
     </section>

@@ -1,0 +1,126 @@
+/* ==========================================================================
+   MONEY BANK WALLET LEDGER — VANILLA CSS
+   ========================================================================== */
+
+.wallet-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   1. WALLET SUMMARY STRIP
+   -------------------------------------------------------------------------- */
+.wallet-summary-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  background-color: var(--color-paper-elevated);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.wallet-strip-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wallet-strip-item .pt-label {
+  margin-bottom: 0;
+}
+
+.wallet-strip-val {
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.wallet-strip-divider {
+  height: 1px;
+  background-color: var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   2. TRANSACTIONS TABLE
+   -------------------------------------------------------------------------- */
+.wallet-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.wallet-cell-date {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.wallet-cell-source {
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.wallet-col-amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.wallet-col-amount.is-credit {
+  color: var(--color-status-clear);
+}
+
+.wallet-col-amount.is-debit {
+  color: var(--color-oxblood);
+}
+
+.wallet-cell-author {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.wallet-cell-notes {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  max-width: 240px;
+}
+
+/* ==========================================================================
+   3. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+/* Tablet & Up (>= 768px): Horizontal summary strip */
+@media (min-width: 768px) {
+  .wallet-summary-strip {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    padding-block: var(--space-4);
+  }
+
+  .wallet-strip-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.3rem;
+  }
+
+  .wallet-strip-divider {
+    width: 1px;
+    height: 38px;
+  }
+}
+
+/* Laptop & Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .wallet-strip-val {
+    font-size: var(--text-xl);
+  }
+}
+
+.wallet-form-shell {
+  width: 100%;
+  max-width: 640px;
+}

@@ -61,25 +61,37 @@ export function FundingForm({ currentWalletRs }: { currentWalletRs: number }) {
           </div>
         )}
 
-        <div className="form-field">
-          <label htmlFor="amountRs">
-            Batch Amount (Rs.) * — Current Wallet: Rs. {currentWalletRs.toLocaleString()}
-          </label>
-          <input
-            id="amountRs"
-            type="number"
-            step="1"
-            min="1"
-            placeholder="e.g. 5000"
-            {...register('amountRs', { valueAsNumber: true })}
-          />
-          {errors.amountRs && <p className="field-error">{errors.amountRs.message}</p>}
-        </div>
+        <div className="form-row-2">
+          <div className="form-field">
+            <div className="form-label-row">
+              <label htmlFor="amountRs">Batch Amount (Rs.) *</label>
+              <span className="form-hint pt-amount">
+                Current: Rs. {currentWalletRs.toLocaleString('en-PK')}
+              </span>
+            </div>
+            <input
+              id="amountRs"
+              type="number"
+              step="1"
+              min="1"
+              placeholder="e.g. 5000"
+              className="pt-amount"
+              aria-invalid={Boolean(errors.amountRs)}
+              {...register('amountRs', { valueAsNumber: true })}
+            />
+            {errors.amountRs && <p className="field-error">{errors.amountRs.message}</p>}
+          </div>
 
-        <div className="form-field">
-          <label htmlFor="source">Funding Source *</label>
-          <input id="source" type="text" {...register('source')} />
-          {errors.source && <p className="field-error">{errors.source.message}</p>}
+          <div className="form-field">
+            <label htmlFor="source">Funding Source *</label>
+            <input
+              id="source"
+              type="text"
+              aria-invalid={Boolean(errors.source)}
+              {...register('source')}
+            />
+            {errors.source && <p className="field-error">{errors.source.message}</p>}
+          </div>
         </div>
 
         <div className="form-field">
@@ -94,7 +106,7 @@ export function FundingForm({ currentWalletRs }: { currentWalletRs: number }) {
         </div>
 
         <div className="form-actions">
-          <button type="submit" className="btn-primary">
+          <button type="submit" className="pt-btn pt-btn-primary">
             Review Funding Batch
           </button>
         </div>
@@ -114,8 +126,8 @@ export function FundingForm({ currentWalletRs }: { currentWalletRs: number }) {
           <dl className="review-summary">
             <div>
               <dt>Deposit Amount</dt>
-              <dd>
-                <strong>Rs. {reviewData.amountRs.toLocaleString()}</strong>
+              <dd className="pt-amount">
+                <strong>Rs. {reviewData.amountRs.toLocaleString('en-PK')}</strong>
               </dd>
             </div>
             <div>
@@ -128,9 +140,11 @@ export function FundingForm({ currentWalletRs }: { currentWalletRs: number }) {
                 <dd>{reviewData.notes}</dd>
               </div>
             )}
-            <div>
+            <div className="review-summary-highlight">
               <dt>New Money Bank Balance After Deposit</dt>
-              <dd>Rs. {(currentWalletRs + reviewData.amountRs).toLocaleString()}</dd>
+              <dd className="pt-amount">
+                Rs. {(currentWalletRs + reviewData.amountRs).toLocaleString('en-PK')}
+              </dd>
             </div>
           </dl>
         )}

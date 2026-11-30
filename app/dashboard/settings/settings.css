@@ -1,0 +1,297 @@
+/* ==========================================================================
+   SETTINGS & CATALOG MANAGEMENT — VANILLA CSS
+   ========================================================================== */
+
+.settings-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   1. SETTINGS NAVIGATION CARDS (Categories & Catalog Items)
+   -------------------------------------------------------------------------- */
+.settings-nav-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.settings-nav-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.settings-nav-card:hover {
+  background-color: var(--color-paper);
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--color-ink);
+}
+
+.settings-nav-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-nav-icon {
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper-sunken);
+  border: 1.5px solid var(--color-ink);
+  color: var(--color-oxblood);
+}
+
+.settings-nav-arrow {
+  color: var(--color-ink-muted);
+  transition: transform 120ms ease, color 120ms ease;
+}
+
+.settings-nav-card:hover .settings-nav-arrow {
+  color: var(--color-oxblood);
+  transform: translate(2px, -2px);
+}
+
+.settings-nav-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.settings-nav-copy h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.settings-nav-copy p {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  line-height: 1.45;
+}
+
+/* --------------------------------------------------------------------------
+   2. CATALOG MANAGER LISTS & INLINE FORMS (Categories & Items)
+   -------------------------------------------------------------------------- */
+.manager-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.manager-add-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--color-paper);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.manager-add-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.manager-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper-elevated);
+  overflow: hidden;
+}
+
+.manager-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0.85rem var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.manager-list-item:last-child {
+  border-bottom: none;
+}
+
+.manager-list-item[data-inactive="true"] {
+  background-color: var(--color-paper-sunken);
+  opacity: 0.72;
+}
+
+.manager-item-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.manager-item-name {
+  font-weight: 700;
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.manager-item-sub {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.manager-item-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   3. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+/* Tablet & Up (>= 768px) */
+@media (min-width: 768px) {
+  .settings-nav-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .manager-add-bar {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .manager-add-fields {
+    flex: 1;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+/* /////////// */
+/* ==========================================================================
+   CREDIT LIMIT FACILITY CARD — VANILLA CSS
+   ========================================================================== */
+.credit-limit-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.credit-limit-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.credit-limit-sub {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  margin-top: 2px;
+}
+
+.credit-limit-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.credit-meta-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  padding: 0.4rem 0.8rem;
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+}
+
+.credit-meta-pill .pt-label {
+  margin-bottom: 0;
+}
+
+.credit-meta-pill strong {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.form-inline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.credit-limit-field {
+  flex: 1;
+  max-width: 320px;
+}
+
+@media (min-width: 640px) {
+  .form-inline {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+}
+
+@media (min-width: 1024px) {
+  .credit-limit-header {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* ///////// */
+/* ==========================================================================
+   CATALOG MANAGER TABLE & INLINE CONTROLS — VANILLA CSS
+   ========================================================================== */
+.manager-grow-field {
+  flex: 1;
+  max-width: 420px;
+}
+
+.manager-empty {
+  text-align: center;
+  padding-block: var(--space-8);
+}
+
+.manager-table-box {
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  overflow: hidden;
+}
+
+.manager-table-box tr.is-inactive-row {
+  background-color: var(--color-paper-sunken);
+  opacity: 0.72;
+}
+
+.manager-col-action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.manager-toggle-btn {
+  padding: 0.38rem 0.85rem;
+  font-size: var(--text-xs);
+}
+/* /////////////// */
+.manager-category-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-paper-sunken);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+  white-space: nowrap;
+}

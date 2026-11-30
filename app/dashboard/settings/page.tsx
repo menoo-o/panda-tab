@@ -1,40 +1,69 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft } from 'lucide-react';
-import { createClient } from '@/utils/supabase/server';
+import { FolderTree, ShoppingBag, ArrowUpRight } from 'lucide-react';
+import { getFinancialSummary } from '@/lib/finance-summary';
 import { PageHeader } from '@/components/shared/page-header';
-import { ItemsManager } from '@/features/settings/components/items-manager';
+import { CreditLimitForm } from '@/features/settings/components/credit-limit-form';
+import './settings.css';
 
-async function ItemsBlock() {
+async function CreditLimitBlock() {
   await connection();
-  const supabase = await createClient();
-  const [catRes, itemRes] = await Promise.all([
-    supabase.from('categories').select('id, name').eq('is_active', true).order('name'),
-    supabase.from('expense_items').select('id, category_id, name, is_active').order('name'),
-  ]);
-
-  return <ItemsManager categories={catRes.data ?? []} items={itemRes.data ?? []} />;
+  const summary = await getFinancialSummary();
+  return (
+    <CreditLimitForm
+      currentLimitRs={summary.creditLimitRs}
+      outstandingRs={summary.outstandingRs}
+    />
+  );
 }
 
-export default function ItemsSettingsPage() {
+export default function SettingsPage() {
   return (
-    <section>
+    <section className="settings-page">
       <PageHeader
-        title="Catalog Items"
-        description="Manage predefined items linked to categories."
-        actions={
-          <Link href="/dashboard/settings" className="btn-ghost">
-            <ArrowLeft size={16} />
-            <span>Back to Settings</span>
-          </Link>
-        }
+        title="Settings"
+        description="Manage categories, items, and credit facility parameters."
       />
 
-      <div className="card">
-        <Suspense fallback={<p>Loading items...</p>}>
-          <ItemsBlock />
+      <div className="pt-stack">
+        <Suspense
+          fallback={
+            <div className="pt-well">
+              <p className="text-muted">Loading credit limit settings...</p>
+            </div>
+          }
+        >
+          <CreditLimitBlock />
         </Suspense>
+
+        <div className="settings-nav-grid">
+          <Link href="/dashboard/settings/categories" className="pt-card settings-nav-card">
+            <div className="settings-nav-card-top">
+              <span className="settings-nav-icon">
+                <FolderTree size={20} />
+              </span>
+              <ArrowUpRight size={18} className="settings-nav-arrow" />
+            </div>
+            <div className="settings-nav-copy">
+              <h3>Expense Categories</h3>
+              <p>Add or deactivate spending categories (e.g., Grocery, Meals).</p>
+            </div>
+          </Link>
+
+          <Link href="/dashboard/settings/items" className="pt-card settings-nav-card">
+            <div className="settings-nav-card-top">
+              <span className="settings-nav-icon">
+                <ShoppingBag size={20} />
+              </span>
+              <ArrowUpRight size={18} className="settings-nav-arrow" />
+            </div>
+            <div className="settings-nav-copy">
+              <h3>Catalog Items</h3>
+              <p>Manage predefined items under each category (e.g., Atta, Coffee, Milk).</p>
+            </div>
+          </Link>
+        </div>
       </div>
     </section>
   );

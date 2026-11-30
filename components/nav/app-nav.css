@@ -1,0 +1,341 @@
+/* ==========================================================================
+   PANDATAB NAVIGATION SHELL — VANILLA CSS
+   - < 1024px: Top-left logo bar + Bottom-fixed bar with dotted "More" trigger
+   - >= 1024px: Fixed left sidebar with top-left logo
+   ========================================================================== */
+
+:root {
+  --sidebar-width: 248px;
+  --mobile-header-h: 62px;
+  --bottom-nav-h: 68px;
+}
+
+.pt-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+}
+
+.pt-brand-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+/* --------------------------------------------------------------------------
+   1. MOBILE & TABLET TOP BAR (< 1024px) — Logo strictly top-left
+   -------------------------------------------------------------------------- */
+.pt-mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--mobile-header-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--page-gutter);
+  background-color: var(--color-paper);
+  border-bottom: 1.5px solid var(--color-border-strong);
+}
+
+.pt-credit-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  background-color: var(--color-paper-elevated);
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  box-shadow: var(--shadow-card-sm);
+}
+
+.pt-credit-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-oxblood);
+}
+
+/* --------------------------------------------------------------------------
+   2. MOBILE & TABLET BOTTOM-FIXED NAVBAR (< 1024px)
+   -------------------------------------------------------------------------- */
+.pt-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-inline: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  background-color: var(--color-paper-elevated);
+  border-top: 1.5px solid var(--color-border-strong);
+}
+
+.pt-bottom-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  height: 52px;
+  margin-inline: 2px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.pt-bottom-item.is-active {
+  background-color: var(--color-oxblood);
+  color: var(--color-paper);
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   3. DOTTED "MORE" SLIDE-UP SHEET (< 1024px)
+   -------------------------------------------------------------------------- */
+.pt-more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background-color: rgba(20, 15, 16, 0.35);
+}
+
+.pt-more-sheet {
+  position: fixed;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  z-index: 45;
+  background-color: var(--color-paper-elevated);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-card);
+  animation: ptSheetRise 150ms ease-out;
+}
+
+@keyframes ptSheetRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pt-more-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pt-more-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-paper);
+  cursor: pointer;
+}
+
+.pt-more-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.pt-more-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-md);
+  background-color: var(--color-paper);
+  border: 1px solid var(--color-border);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
+  text-align: center;
+}
+
+.pt-more-item.is-active {
+  background-color: var(--color-oxblood);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* --------------------------------------------------------------------------
+   4. SIDEBAR (Hidden on Mobile/Tablet; Shown >= 1024px)
+   -------------------------------------------------------------------------- */
+.pt-sidebar {
+  display: none;
+}
+
+/* Main App Shell Offset */
+.pt-app-shell {
+  min-height: 100vh;
+  padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + var(--space-6));
+}
+
+.pt-main-content {
+  padding-block: var(--space-5);
+}
+
+/* ==========================================================================
+   5. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+/* Tablet (>= 768px): Center bottom bar comfortably */
+@media (min-width: 768px) {
+  .pt-bottom-nav {
+    padding-inline: var(--space-12);
+  }
+
+  .pt-more-sheet {
+    left: auto;
+    right: var(--space-8);
+    width: 340px;
+  }
+}
+
+/* Laptop (>= 1024px): Switch from Bottom Nav to Left Sidebar */
+@media (min-width: 1024px) {
+  .pt-mobile-header,
+  .pt-bottom-nav,
+  .pt-more-sheet,
+  .pt-more-backdrop {
+    display: none;
+  }
+
+  .pt-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 30;
+    width: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-paper-elevated);
+    border-right: 1.5px solid var(--color-border-strong);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .pt-sidebar-top {
+    padding-inline: var(--space-2);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .pt-logo {
+    height: 38px;
+  }
+
+  .pt-sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-5);
+    flex: 1;
+  }
+
+  .pt-nav-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0.7rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-ink-muted);
+    border: 1.5px solid transparent;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .pt-nav-link:hover {
+    background-color: var(--color-paper-sunken);
+    color: var(--color-ink);
+  }
+
+  /* Active sidebar item echoes the Oxblood "tab" pill */
+  .pt-nav-link.is-active {
+    background-color: var(--color-oxblood);
+    color: var(--color-paper);
+    font-family: var(--font-display);
+    font-weight: 800;
+    border-color: var(--color-ink);
+    box-shadow: var(--shadow-card-sm);
+  }
+
+  .pt-sidebar-footer {
+    padding: var(--space-4);
+    background-color: var(--color-paper);
+    border: 1.5px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .pt-sidebar-credit-label {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-muted);
+  }
+
+  .pt-sidebar-credit-val {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--color-ink);
+  }
+
+  /* Offset main layout to the right of the sidebar */
+  .pt-app-shell {
+    padding-left: var(--sidebar-width);
+    padding-bottom: var(--space-10);
+  }
+
+  .pt-main-content {
+    padding-block: var(--space-8);
+  }
+}
+
+/* Bigger / External Desktop Screens (>= 1440px) */
+@media (min-width: 1440px) {
+  :root {
+    --sidebar-width: 276px;
+  }
+
+  .pt-sidebar {
+    padding: var(--space-8) var(--space-5);
+  }
+
+  .pt-nav-link {
+    padding: 0.8rem 1.1rem;
+    font-size: var(--text-base);
+  }
+}

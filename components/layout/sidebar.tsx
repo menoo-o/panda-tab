@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PlusCircle } from 'lucide-react';
 import { DASHBOARD_NAV_ITEMS } from '@/lib/constants';
+import { PandaTabLogo } from '@/components/shared/pandatab-logo';
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -16,14 +17,13 @@ export function Sidebar() {
   return (
     <aside className="sidebar" aria-label="Primary Navigation">
       <div className="sidebar-brand">
-        <Link href="/dashboard">
-          <strong>MUKHTR</strong>
-          <span>Mukhtar House Postpaid</span>
+        <Link href="/dashboard" aria-label="PandaTab Home">
+          <PandaTabLogo />
         </Link>
       </div>
 
       <div className="sidebar-quick-action">
-        <Link href="/dashboard/expenses/new" className="btn-primary">
+        <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary sidebar-cta">
           <PlusCircle size={18} />
           <span>Record Expense</span>
         </Link>
@@ -42,7 +42,7 @@ export function Sidebar() {
                   aria-current={active ? 'page' : undefined}
                   data-active={active}
                 >
-                  <Icon size={18} />
+                  <Icon size={18} strokeWidth={active ? 2.4 : 2} />
                   <span>{item.label}</span>
                 </Link>
               </li>

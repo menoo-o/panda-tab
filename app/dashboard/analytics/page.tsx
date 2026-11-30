@@ -85,13 +85,19 @@ async function AnalyticsBlock() {
 
 export default function AnalyticsPage() {
   return (
-    <section>
+    <section className="analytics-page">
       <PageHeader
         title="Expense Analytics"
         description="Category breakdowns, top items, and monthly spending trends."
       />
 
-      <Suspense fallback={<p>Loading analytics...</p>}>
+      <Suspense
+        fallback={
+          <div className="pt-well">
+            <p className="text-muted">Loading analytics...</p>
+          </div>
+        }
+      >
         <AnalyticsBlock />
       </Suspense>
     </section>

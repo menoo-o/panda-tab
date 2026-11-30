@@ -1,0 +1,140 @@
+/* ==========================================================================
+   BILL SETTLEMENTS PAGE — VANILLA CSS
+   ========================================================================== */
+
+.settlements-page {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   1. SETTLE BILL PANEL (Full-Bill Action Card)
+   -------------------------------------------------------------------------- */
+.settle-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.settle-panel-metrics {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.settle-metric-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: var(--space-4);
+  background-color: var(--color-paper);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.settle-metric-box.is-highlight {
+  border-color: var(--color-border-strong);
+  background-color: var(--color-paper-sunken);
+}
+
+.settle-metric-val {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+.settle-status-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+}
+
+.settle-status-bar.is-ready {
+  background-color: var(--color-status-clear-bg);
+  border: 1.5px solid var(--color-status-clear);
+  color: var(--color-ink);
+}
+
+.settle-status-bar.is-shortfall {
+  background-color: var(--color-status-shortfall-bg);
+  border: 1.5px solid var(--color-status-shortfall);
+  color: var(--color-status-shortfall);
+}
+
+.settle-status-bar.is-clear {
+  background-color: var(--color-paper-sunken);
+  border: 1px solid var(--color-border);
+  color: var(--color-ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. SETTLEMENT HISTORY TABLE CARD
+   -------------------------------------------------------------------------- */
+.settlements-table-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.settlements-table-header {
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settlements-table-sub {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  margin-top: 2px;
+}
+
+.settlements-cell-date {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.settlements-col-amount {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--color-status-clear);
+}
+
+.settlements-cell-author {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+}
+
+.settlements-cell-notes {
+  font-size: var(--text-xs);
+  color: var(--color-ink-muted);
+  max-width: 280px;
+}
+
+/* ==========================================================================
+   3. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+
+/* Tablet & Up (>= 768px): Side-by-side comparison boxes */
+@media (min-width: 768px) {
+  .settle-panel-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .settle-status-bar {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+/* Laptop & Desktop (>= 1024px) */
+@media (min-width: 1024px) {
+  .settle-metric-val {
+    font-size: var(--text-2xl);
+  }
+}

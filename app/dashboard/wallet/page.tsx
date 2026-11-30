@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { PlusCircle, Wallet } from 'lucide-react';
+import { PlusCircle, Wallet, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import { formatRs } from '@/lib/currency';
 import { getFinancialSummary } from '@/lib/finance-summary';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import './wallet.css';
 
 async function WalletLedgerBlock() {
   await connection();
@@ -29,6 +30,7 @@ async function WalletLedgerBlock() {
   ]);
 
   const transactions = txRes.data ?? [];
+  const shortfallRs = Math.max(0, summary.outstandingRs - summary.walletBalanceRs);
 
   if (transactions.length === 0) {
     return (
@@ -37,8 +39,9 @@ async function WalletLedgerBlock() {
         title="No wallet transactions yet"
         description="Record an HDM funding batch to build up settlement funds."
         action={
-          <Link href="/dashboard/wallet/funding" className="btn-primary">
-            Record Funding Batch
+          <Link href="/dashboard/wallet/funding" className="pt-btn pt-btn-primary">
+            <PlusCircle size={16} />
+            <span>Record Funding Batch</span>
           </Link>
         }
       />
@@ -46,52 +49,100 @@ async function WalletLedgerBlock() {
   }
 
   return (
-    <div className="stack">
-      <div className="summary-strip">
-        <span>
-          Current Money Bank Balance: <strong>Rs. {summary.walletBalanceRs.toLocaleString()}</strong>
-        </span>
-        <span>
-          Outstanding Bill: <strong>Rs. {summary.outstandingRs.toLocaleString()}</strong>
-        </span>
+    <div className="pt-stack">
+      {/* Wallet Summary Strip */}
+      <div className="wallet-summary-strip">
+        <div className="wallet-strip-item">
+          <span className="pt-label">Money Bank Balance</span>
+          <strong className="wallet-strip-val pt-amount">
+            Rs. {summary.walletBalanceRs.toLocaleString('en-PK')}
+          </strong>
+        </div>
+
+        <div className="wallet-strip-divider" aria-hidden="true" />
+
+        <div className="wallet-strip-item">
+          <span className="pt-label">Outstanding Bill</span>
+          <strong className="wallet-strip-val pt-amount">
+            Rs. {summary.outstandingRs.toLocaleString('en-PK')}
+          </strong>
+        </div>
+
+        <div className="wallet-strip-divider" aria-hidden="true" />
+
+        <div className="wallet-strip-item">
+          <span className="pt-label">Coverage Status</span>
+          {shortfallRs === 0 ? (
+            <span className="pt-badge pt-badge-clear">Fully Covered</span>
+          ) : (
+            <span className="pt-badge pt-badge-shortfall pt-amount">
+              Shortfall: Rs. {shortfallRs.toLocaleString('en-PK')}
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Type</th>
-              <th>Source</th>
-              <th>Amount</th>
-              <th>Recorded By</th>
-              <th>Notes</th>
-            </tr>
-          </thead>
-          <tbody>
-            {transactions.map((tx) => {
-              const author = Array.isArray(tx.profiles)
-                ? tx.profiles[0]?.full_name
-                : (tx.profiles as { full_name?: string } | null)?.full_name;
-              const isFunding = tx.transaction_type === 'funding';
+      {/* Wallet Transactions Table Card */}
+      <div className="pt-card wallet-table-card">
+        <div className="pt-table-wrap">
+          <table className="pt-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Source</th>
+                <th className="wallet-col-amount">Amount</th>
+                <th>Recorded By</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {transactions.map((tx) => {
+                const author = Array.isArray(tx.profiles)
+                  ? tx.profiles[0]?.full_name
+                  : (tx.profiles as { full_name?: string } | null)?.full_name;
+                const isFunding = tx.transaction_type === 'funding';
 
-              return (
-                <tr key={tx.id}>
-                  <td>{new Date(tx.created_at).toLocaleDateString('en-PK')}</td>
-                  <td>{isFunding ? 'HDM Funding' : 'Bill Settlement'}</td>
-                  <td>{tx.source}</td>
-                  <td>
-                    <strong>
-                      {isFunding ? '+' : '-'} {formatRs(tx.amount_paisa)}
-                    </strong>
-                  </td>
-                  <td>{author ?? '—'}</td>
-                  <td>{tx.notes || '—'}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+                return (
+                  <tr key={tx.id}>
+                    <td className="wallet-cell-date pt-amount">
+                      {new Date(tx.created_at).toLocaleDateString('en-PK')}
+                    </td>
+                    <td>
+                      <span
+                        className={`pt-badge ${
+                          isFunding ? 'pt-badge-clear' : 'pt-badge-oxblood'
+                        }`}
+                      >
+                        {isFunding ? (
+                          <>
+                            <ArrowDownLeft size={13} /> HDM Funding
+                          </>
+                        ) : (
+                          <>
+                            <ArrowUpRight size={13} /> Bill Settlement
+                          </>
+                        )}
+                      </span>
+                    </td>
+                    <td className="wallet-cell-source">{tx.source}</td>
+                    <td
+                      className={`wallet-col-amount pt-amount ${
+                        isFunding ? 'is-credit' : 'is-debit'
+                      }`}
+                    >
+                      <strong>
+                        {isFunding ? '+' : '-'} {formatRs(tx.amount_paisa)}
+                      </strong>
+                    </td>
+                    <td className="wallet-cell-author">{author ?? '—'}</td>
+                    <td className="wallet-cell-notes">{tx.notes || '—'}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -99,19 +150,25 @@ async function WalletLedgerBlock() {
 
 export default function WalletPage() {
   return (
-    <section>
+    <section className="wallet-page">
       <PageHeader
         title="Money Bank"
         description="Dedicated internal wallet exclusively for Foodpanda bill settlements."
         actions={
-          <Link href="/dashboard/wallet/funding" className="btn-primary">
+          <Link href="/dashboard/wallet/funding" className="pt-btn pt-btn-primary">
             <PlusCircle size={16} />
             <span>Record HDM Funding</span>
           </Link>
         }
       />
 
-      <Suspense fallback={<p>Loading Money Bank transactions...</p>}>
+      <Suspense
+        fallback={
+          <div className="pt-well">
+            <p className="text-muted">Loading Money Bank transactions...</p>
+          </div>
+        }
+      >
         <WalletLedgerBlock />
       </Suspense>
     </section>

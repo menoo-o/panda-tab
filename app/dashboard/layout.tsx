@@ -1,3 +1,5 @@
+// mukhtr/app/dashboard/layout.tsx
+
 import { Suspense, type ReactNode } from 'react';
 import { DashboardAuthShell } from '@/components/layout/dashboard-auth-shell';
 import { LoadingState } from '@/components/shared/loading-state';
