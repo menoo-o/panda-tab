@@ -769,3 +769,24 @@ h3 { font-size: var(--text-lg); }
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
+/* .// */
+.dashboard-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.sidebar-nav {
+  flex: 1;
+}
+
+.sidebar-quick-action {
+  margin-top: auto;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.sidebar-cta {
+  width: 100%;
+  justify-content: center;
+}

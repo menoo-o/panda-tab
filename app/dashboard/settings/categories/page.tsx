@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import { PageHeader } from '@/components/shared/page-header';
 import { CategoriesManager } from '@/features/settings/components/categories-manager';
+import '../settings.css';
 
 async function CategoriesBlock() {
   await connection();
@@ -19,20 +20,26 @@ async function CategoriesBlock() {
 
 export default function CategoriesSettingsPage() {
   return (
-    <section>
+    <section className="settings-page">
       <PageHeader
         title="Expense Categories"
         description="Manage database-backed expense categories."
         actions={
-          <Link href="/dashboard/settings" className="btn-ghost">
+          <Link href="/dashboard/settings" className="pt-btn pt-btn-secondary">
             <ArrowLeft size={16} />
             <span>Back to Settings</span>
           </Link>
         }
       />
 
-      <div className="card">
-        <Suspense fallback={<p>Loading categories...</p>}>
+      <div className="pt-card">
+        <Suspense
+          fallback={
+            <div className="pt-well">
+              <p className="text-muted">Loading categories...</p>
+            </div>
+          }
+        >
           <CategoriesBlock />
         </Suspense>
       </div>
