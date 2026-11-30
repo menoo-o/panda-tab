@@ -13,8 +13,7 @@ export function Sidebar() {
     if (exact) return pathname === href;
     return pathname === href || pathname.startsWith(`${href}/`);
   };
-
- return (
+return (
     <aside className="dashboard-sidebar">
       <div className="sidebar-brand">
         <Link href="/dashboard" aria-label="PandaTab Home">
