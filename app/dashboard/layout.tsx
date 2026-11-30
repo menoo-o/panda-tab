@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: ReactNode;
 }) {
   return (
-    <Suspense fallback={<LoadingState message="Loading..." />}>
+<Suspense fallback={<LoadingState message="Loading PandaTab..." fullScreen />}>
       <DashboardAuthShell>{children}</DashboardAuthShell>
     </Suspense>
   );
