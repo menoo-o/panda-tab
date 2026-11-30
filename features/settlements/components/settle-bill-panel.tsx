@@ -1,3 +1,4 @@
+//mukhtir/features/settlements/components/settle-bill-panel.tsx
 'use client';
 
 import { useState } from 'react';
@@ -146,6 +147,7 @@ export function SettleBillPanel({
           </dl>
         )}
       </ConfirmDialog>
+ 
     </div>
   );
 }
