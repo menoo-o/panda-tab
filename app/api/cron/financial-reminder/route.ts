@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendFinanceEmail } from "@/lib/mailer";
+export { GET as POST };
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -50,17 +51,17 @@ export async function GET(request: NextRequest) {
     const day = Number(time.day);
     const hour = Number(time.hour);
 
-    if (day < 26 || ![9, 17].includes(hour)) {
-      return NextResponse.json({
-        success: true,
-        notification: "outside_schedule",
-      });
-    }
+  if (day < 26) {
+    return NextResponse.json({
+      success: true,
+      notification: "outside_schedule",
+    });
+  }
 
-    const cycleMonth = `${time.year}-${time.month}`;
-    const date = `${time.year}-${time.month}-${time.day}`;
-    const slot = hour === 9 ? "morning" : "evening";
-    const lastDay = isLastDay(year, month, day);
+  const cycleMonth = `${time.year}-${time.month}`;
+  const date = `${time.year}-${time.month}-${time.day}`;
+  const slot = hour < 14 ? "morning" : "evening";
+  const lastDay = isLastDay(year, month, day);
 
     const { data: summary, error } = await supabase
       .from("financial_summary")
