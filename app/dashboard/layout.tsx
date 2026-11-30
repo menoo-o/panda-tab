@@ -10,7 +10,7 @@ export default function DashboardLayout({
   children: ReactNode;
 }) {
   return (
-    <Suspense fallback={<LoadingState message="Loading MUKHTR..." />}>
+    <Suspense fallback={<LoadingState message="Loading..." />}>
       <DashboardAuthShell>{children}</DashboardAuthShell>
     </Suspense>
   );

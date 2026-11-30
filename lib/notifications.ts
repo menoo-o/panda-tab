@@ -20,6 +20,91 @@ function getPakistanCycleMonth(): string {
   return `${map.year}-${map.month}`;
 }
 
+export async function sendAndLogExpenseEmail(params: {
+  expenseId: string;
+  categoryName: string;
+  itemName: string;
+  amountRs: number;
+  purchaseDate: string;
+  notes?: string | null;
+  outstandingBalanceRs: number;
+  availableCreditRs: number;
+  walletBalanceRs: number;
+}) {
+  const {
+    expenseId,
+    categoryName,
+    itemName,
+    amountRs,
+    purchaseDate,
+    notes,
+    outstandingBalanceRs,
+    availableCreditRs,
+    walletBalanceRs,
+  } = params;
+
+  const cycleMonth = getPakistanCycleMonth();
+  const runKey = `expense-${expenseId}`;
+  const shortfallRs = Math.max(0, outstandingBalanceRs - walletBalanceRs);
+
+  const subject = `Expense Recorded: Rs. ${amountRs.toLocaleString("en-PK")} — ${itemName} (${categoryName})`;
+  const html = `
+    <h2>Foodpanda Postpaid Expense Recorded</h2>
+    <p>A new purchase has been added to the PandaTab ledger.</p>
+    <p><b>Item:</b> ${itemName} (${categoryName})</p>
+    <p><b>Amount:</b> Rs. ${amountRs.toLocaleString("en-PK")}</p>
+    <p><b>Purchase date:</b> ${purchaseDate}</p>
+    ${notes ? `<p><b>Notes:</b> ${notes}</p>` : ""}
+    <hr />
+    <p><b>New outstanding balance:</b> Rs. ${outstandingBalanceRs.toLocaleString("en-PK")}</p>
+    <p><b>Remaining available credit:</b> Rs. ${availableCreditRs.toLocaleString("en-PK")}</p>
+    <p><b>Money Bank balance:</b> Rs. ${walletBalanceRs.toLocaleString("en-PK")}</p>
+    <p><b>Current shortfall:</b> Rs. ${shortfallRs.toLocaleString("en-PK")}</p>
+    <p>PandaTab Finance Tracker</p>
+  `;
+
+  // 1. Insert pending log row (idempotent via unique runKey)
+  const { error: insertError } = await supabaseAdmin
+    .from("notification_logs")
+    .insert({
+      notification_type: "expense",
+      cycle_month: cycleMonth,
+      run_key: runKey,
+      outstanding_balance_rs: outstandingBalanceRs,
+      wallet_balance_rs: walletBalanceRs,
+      shortfall_rs: shortfallRs,
+      email_status: "pending",
+    });
+
+  if (insertError) {
+    console.error("Failed to create expense notification log:", insertError);
+  }
+
+  // 2. Send Gmail SMTP email and update log status
+  try {
+    await sendFinanceEmail(subject, html);
+
+    await supabaseAdmin
+      .from("notification_logs")
+      .update({
+        email_status: "sent",
+        sent_at: new Date().toISOString(),
+        error_message: null,
+      })
+      .eq("run_key", runKey);
+  } catch (emailError) {
+    console.error("Expense email failed:", emailError);
+
+    await supabaseAdmin
+      .from("notification_logs")
+      .update({
+        email_status: "failed",
+        error_message: String(emailError),
+      })
+      .eq("run_key", runKey);
+  }
+}
+
 export async function sendAndLogSettlementEmail(params: {
   settlementId: string;
   settledAmountRs: number;
