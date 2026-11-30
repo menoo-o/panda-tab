@@ -14,22 +14,15 @@ export function Sidebar() {
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  return (
-   <aside className="dashboard-sidebar">
-    <div className="sidebar-brand">
-      <Link href="/dashboard" aria-label="PandaTab Home">
-        <PandaTabLogo />
-      </Link>
-    </div>
-
-      <div className="sidebar-quick-action">
-        <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary sidebar-cta">
-          <PlusCircle size={18} />
-          <span>Record Expense</span>
+ return (
+    <aside className="dashboard-sidebar">
+      <div className="sidebar-brand">
+        <Link href="/dashboard" aria-label="PandaTab Home">
+          <PandaTabLogo />
         </Link>
       </div>
 
-      <nav className="sidebar-nav">
+      <nav className="sidebar-nav" aria-label="Primary Navigation">
         <ul>
           {DASHBOARD_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -50,6 +43,13 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
+
+      <div className="sidebar-quick-action">
+        <Link href="/dashboard/expenses/new" className="pt-btn pt-btn-primary sidebar-cta">
+          <PlusCircle size={18} />
+          <span>Record Expense</span>
+        </Link>
+      </div>
     </aside>
   );
 }
