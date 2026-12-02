@@ -60,7 +60,21 @@ export async function sendAndLogExpenseEmail(params: {
     <p><b>Remaining available credit:</b> Rs. ${availableCreditRs.toLocaleString("en-PK")}</p>
     <p><b>Money Bank balance:</b> Rs. ${walletBalanceRs.toLocaleString("en-PK")}</p>
     <p><b>Current shortfall:</b> Rs. ${shortfallRs.toLocaleString("en-PK")}</p>
-    <p>PandaTab Finance Tracker</p>
+    <p style="margin: 20px 0;">
+          <a
+            href="https://panda-tab.vercel.app/dashboard/expenses"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display: inline-block; padding: 10px 20px; background-color: #7A1B2D; color: #FAF7F2; text-decoration: none; font-weight: 700; border-radius: 999px;"
+          >
+            View Expenses & Ledger →
+          </a>
+        </p>
+        <p style="font-size: 12px; color: #5C4F52;">
+          Direct link: <a href="https://panda-tab.vercel.app/dashboard/expenses">https://panda-tab.vercel.app/dashboard/expenses</a>
+        </p>
+    <p>Foodpanda Finance Tracker</p>
+
   `;
 
   // 1. Insert pending log row (idempotent via unique runKey)
