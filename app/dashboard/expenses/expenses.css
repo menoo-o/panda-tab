@@ -165,3 +165,84 @@
     font-size: var(--text-xl);
   }
 }
+
+/* / */
+
+/* ==========================================================================
+   EXPENSE ROW STATES — ACTIVE (UNSETTLED) VS. SETTLED (ARCHIVED)
+   ========================================================================== */
+
+/* Active rows: crisp contrast + Oxblood left accent rail */
+.expense-row.is-active {
+  background-color: #fffdf9;
+}
+
+.expense-row.is-active td:first-child {
+  box-shadow: inset 4px 0 0 var(--color-oxblood, #7A1B2D);
+}
+
+.expense-row.is-active .expenses-col-amount {
+  color: var(--color-oxblood, #7A1B2D);
+}
+
+/* Settled rows: receded frosted look at rest, sharpens on hover */
+.expense-row.is-settled {
+  opacity: 0.5;
+  background-color: rgba(228, 230, 218, 0.25);
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.expense-row.is-settled .expenses-cell-item,
+.expense-row.is-settled .expenses-cell-notes {
+  filter: blur(0.45px);
+  transition: filter 0.18s ease;
+}
+
+.expense-row.is-settled:hover {
+  opacity: 0.92;
+}
+
+.expense-row.is-settled:hover .expenses-cell-item,
+.expense-row.is-settled:hover .expenses-cell-notes {
+  filter: none;
+}
+
+.expense-row.is-settled .expenses-col-amount {
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+/* Status pills */
+.expenses-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.expenses-status-pill.is-active {
+  background-color: rgba(122, 27, 45, 0.1);
+  color: var(--color-oxblood, #7A1B2D);
+  border: 1px solid rgba(122, 27, 45, 0.35);
+}
+
+.expenses-status-pill.is-active::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-oxblood, #7A1B2D);
+}
+
+.expenses-status-pill.is-settled {
+  background-color: transparent;
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+}

@@ -7,6 +7,7 @@ import { formatRs } from '@/lib/currency';
 import { getFinancialSummary } from '@/lib/finance-summary';
 import { PageHeader } from '@/components/shared/page-header';
 import { EmptyState } from '@/components/shared/empty-state';
+import { LoadingState } from '@/components/shared/loading-state';
 import './expenses.css';
 
 async function ExpensesLedgerBlock() {
@@ -22,11 +23,13 @@ async function ExpensesLedgerBlock() {
         amount_rs,
         purchase_date,
         notes,
+        is_settled,
         created_at,
         categories ( name ),
         expense_items ( name ),
         profiles ( full_name )
       `)
+      .order('is_settled', { ascending: true })
       .order('purchase_date', { ascending: false })
       .order('created_at', { ascending: false }),
   ]);
@@ -95,6 +98,7 @@ async function ExpensesLedgerBlock() {
                 <th>Category</th>
                 <th>Item</th>
                 <th className="expenses-col-amount">Amount</th>
+                <th>Status</th>
                 <th>User</th>
                 <th>Notes</th>
               </tr>
@@ -110,9 +114,13 @@ async function ExpensesLedgerBlock() {
                 const author = Array.isArray(exp.profiles)
                   ? exp.profiles[0]?.full_name
                   : (exp.profiles as { full_name?: string } | null)?.full_name;
+                const isSettled = Boolean(exp.is_settled);
 
                 return (
-                  <tr key={exp.id}>
+                  <tr
+                    key={exp.id}
+                    className={isSettled ? 'expense-row is-settled' : 'expense-row is-active'}
+                  >
                     <td className="expenses-cell-date pt-amount">{exp.purchase_date}</td>
                     <td>
                       <span className="expenses-category-pill">{category ?? '—'}</span>
@@ -122,6 +130,17 @@ async function ExpensesLedgerBlock() {
                     </td>
                     <td className="expenses-col-amount pt-amount">
                       <strong>{formatRs(Number(exp.amount_rs))}</strong>
+                    </td>
+                    <td>
+                      <span
+                        className={
+                          isSettled
+                            ? 'expenses-status-pill is-settled'
+                            : 'expenses-status-pill is-active'
+                        }
+                      >
+                        {isSettled ? 'Settled' : 'Active'}
+                      </span>
                     </td>
                     <td className="expenses-cell-author">{author ?? '—'}</td>
                     <td className="expenses-cell-notes">{exp.notes || '—'}</td>
@@ -150,13 +169,7 @@ export default function ExpensesPage() {
         }
       />
 
-      <Suspense
-        fallback={
-          <div className="pt-well">
-            <p className="text-muted">Loading expenses...</p>
-          </div>
-        }
-      >
+      <Suspense fallback={<LoadingState message="Loading expenses..." />}>
         <ExpensesLedgerBlock />
       </Suspense>
     </section>
